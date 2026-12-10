@@ -6,9 +6,10 @@ Este documento registra el diseño técnico del sistema y justifica cada decisi�
 
 ## 1. Registro de Decisiones Arquitectónicas (ADRs)
 
-### ADR-01: Astro 5 con arquitectura de islas (React solo donde hay estado)
+### ADR-01: Astro 7 con arquitectura de islas (React solo donde hay estado)
 - **Contexto:** Un despacho contable necesita carga instantánea en móvil, máximo posicionamiento orgánico (SEO) y estética editorial sin el peso de una SPA completa.
-- **Decisión:** Usar **Astro 5** en modo estático con adaptador de Vercel (`@astrojs/vercel`) únicamente para los endpoints de API del servidor, hidratando **React** exclusivamente en la isla del asistente de diagnóstico.
+- **Decisión:** Usar **Astro 7** en modo estático con adaptador de Vercel (**`@astrojs/vercel` 12**) únicamente para los endpoints de API del servidor, hidratando **React** (`@astrojs/react` 7) exclusivamente en la isla del asistente de diagnóstico. **`@astrojs/sitemap`** genera el sitemap a partir de `site` (`SITE_URL`).
+- **Historial:** El proyecto se inició en Astro 5.18, pero la línea 5.x acumulaba advisories sin parche (RCE en optimización AVIF, SSRF por cabecera Host en páginas de error prerenderizadas, XSS en el renderizado y `x-astro-path` en `@astrojs/vercel` < 10.0.2) corregidos solo en Astro 6/7. Se migró a Astro 7 antes de construir secciones, con `npm audit` en 0 vulnerabilidades.
 - **Consecuencias:** HTML puro en el 95% de la página (mínimo JavaScript enviado al navegador, objetivo >95 en Lighthouse).
 
 ### ADR-02: Capa de datos tipada en lugar de CMS
@@ -37,7 +38,10 @@ Este documento registra el diseño técnico del sistema y justifica cada decisi�
   - `X-Frame-Options: DENY`
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `Permissions-Policy` restrictiva (cámara, micrófono, geolocalización deshabilitadas)
-  - `Content-Security-Policy` (CSP) ajustada a fuentes propias y Cloudflare Turnstile
+  - `Content-Security-Policy` (CSP) ajustada a fuentes propias y Cloudflare Turnstile:
+    - **Páginas HTML:** definida en `security.csp` de `astro.config.mjs`; Astro calcula hashes de scripts/estilos inline y el adaptador (`staticHeaders: true`) la emite como cabecera HTTP por página. Sin `'unsafe-inline'`.
+    - **`/api/*`:** CSP mínima `default-src 'none'` en `vercel.json` (respuestas JSON).
+    - No se declara una CSP global en `vercel.json` para no duplicar/anular la CSP con hashes de las páginas.
 - **Secretos:** Toda llave (`RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`) vive únicamente en `.env` local y variables de entorno de Vercel; jamás se prefija con `PUBLIC_` ni entra al historial de Git.
 
 ### ADR-06: Flujo Git y portabilidad multiplataforma (WSL2 ↔ macOS)

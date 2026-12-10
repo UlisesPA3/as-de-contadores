@@ -1,0 +1,115 @@
+---
+import '@/styles/global.css';
+import { siteConfig } from '@/data/site';
+import { servicePillars } from '@/data/services';
+
+interface Props {
+  /** Título de la página; se compone con el nombre de la marca. Omitir en la portada. */
+  title?: string;
+  description?: string;
+  /** Ruta de la imagen Open Graph (relativa al sitio). */
+  ogImage?: string;
+  ogImageAlt?: string;
+  /** Excluye la página de buscadores (p. ej. 404). */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  ogImage = siteConfig.brand.ogImage,
+  ogImageAlt = siteConfig.brand.ogImageAlt,
+  noindex = false,
+} = Astro.props;
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+const fullTitle = title
+  ? `${title} | ${siteConfig.legalName}`
+  : `${siteConfig.legalName} — ${siteConfig.tagline}`;
+const canonicalUrl = new URL(Astro.url.pathname, site).href;
+const ogImageUrl = new URL(ogImage, site).href;
+
+// JSON-LD: AccountingService (schema.org). Solo datos verificados; los correos placeholder se omiten.
+// TODO: agregar `email` y `address` cuando el cliente confirme dominio y domicilio.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AccountingService',
+  '@id': new URL('/#organization', site).href,
+  name: siteConfig.brandName,
+  legalName: siteConfig.legalName,
+  slogan: siteConfig.tagline,
+  description: siteConfig.description,
+  url: new URL('/', site).href,
+  logo: new URL(siteConfig.brand.logoColor, site).href,
+  image: ogImageUrl,
+  telephone: siteConfig.phones.map((p) => p.e164),
+  areaServed: { '@type': 'Country', name: siteConfig.areaServed },
+  knowsLanguage: 'es',
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios contables',
+    itemListElement: servicePillars.map((pillar) => ({
+      '@type': 'OfferCatalog',
+      name: pillar.title,
+      itemListElement: pillar.items.map((item) => ({
+        '@type': 'Offer',
+        itemOffered: { '@type': 'Service', name: item.label },
+      })),
+    })),
+  },
+};
+// Escapa `<` para que ningún valor pueda cerrar el <script> (defensa ante inyección).
+const jsonLdString = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={siteConfig.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content={siteConfig.brand.themeColor} />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="generator" content={Astro.generator} />
+
+    <link rel="icon" type="image/png" href={siteConfig.brand.favicon} />
+    <link rel="apple-touch-icon" href={siteConfig.brand.favicon} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content={siteConfig.locale} />
+    <meta property="og:site_name" content={siteConfig.legalName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    <script is:inline type="application/ld+json" set:html={jsonLdString} />
+  </head>
+  <body class="min-h-dvh bg-ivory font-sans text-navy antialiased">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-navy focus:px-4 focus:py-2 focus:text-ivory"
+    >
+      Saltar al contenido
+    </a>
+    <slot name="header" />
+    <main id="contenido">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

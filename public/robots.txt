@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# TODO: actualizar al dominio real del cliente antes de producción.
+Sitemap: https://as-de-contadores.vercel.app/sitemap-index.xml

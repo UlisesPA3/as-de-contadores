@@ -1,0 +1,121 @@
+/* ──────────────────────────────────────────────────────────────
+   AS de Contadores S.C. — Sistema de diseño (tokens)
+   Fuente de verdad: docs/SPEC.md §2. No declarar colores fuera de aquí.
+   ────────────────────────────────────────────────────────────── */
+
+/* Fuentes auto-hospedadas (solo subset latin: cubre español completo). */
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-700.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/plus-jakarta-sans/latin-400.css';
+@import '@fontsource/plus-jakarta-sans/latin-500.css';
+@import '@fontsource/plus-jakarta-sans/latin-600.css';
+
+@import 'tailwindcss';
+
+@theme {
+  /* Se elimina la paleta por defecto de Tailwind: solo existen los tokens de marca. */
+  --color-*: initial;
+
+  /* Paleta (derivada del emblema) */
+  --color-ivory: #f7f5f0; /* Fondo principal editorial */
+  --color-surface: #ffffff; /* Tarjetas elevadas sutiles */
+  --color-navy: #0e1e36; /* Texto principal, encabezados, bloques de autoridad */
+  --color-navy-deep: #081222; /* Footer y acentos oscuros */
+  --color-forest: #162a22; /* Sección destacada / contraste de lujo */
+  --color-olive: #465339; /* Acento orgánico sutil */
+  --color-gold: #9e7e43; /* Líneas finas, detalles, etiquetas premium, iconos */
+  --color-gold-light: #c5a76a; /* Acento dorado sobre fondos oscuros */
+  --color-muted: #525e6e; /* Texto secundario (WCAG AA sobre marfil) */
+  --color-border: #e2ddd2; /* Divisores arquitectónicos de 1px */
+
+  /* Tipografía */
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-sans:
+    'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Tracking amplio para eyebrows en dorado */
+  --tracking-eyebrow: 0.24em;
+
+  /* Movimiento: revelado vertical discreto (SPEC §2) */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-reveal: 600ms;
+  --reveal-distance: 14px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-ivory);
+    color: var(--color-navy);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-ivory);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+}
+
+/* Revelado al hacer scroll: el estado inicial solo aplica si JS marcó el documento. */
+@layer components {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+    transition:
+      opacity var(--duration-reveal) var(--ease-editorial),
+      transform var(--duration-reveal) var(--ease-editorial);
+  }
+
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Accesibilidad: movimiento reducido (obligatorio, SPEC §2 / CLAUDE.md §3). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}
