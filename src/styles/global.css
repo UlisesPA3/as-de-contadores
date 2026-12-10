@@ -81,21 +81,114 @@
     outline: 1px solid var(--color-gold);
     outline-offset: 3px;
   }
+
+  /* Las anclas no quedan ocultas bajo el header fijo. */
+  [id] {
+    scroll-margin-top: 5rem;
+  }
+
+  /* Bloqueo de scroll mientras el menú móvil está abierto. */
+  html.menu-open {
+    overflow: hidden;
+  }
 }
 
-/* Revelado al hacer scroll: el estado inicial solo aplica si JS marcó el documento. */
 @layer components {
-  .js [data-reveal] {
+  /* Contenedor editorial: márgenes generosos y ancho de lectura controlado. */
+  .container-editorial {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .container-editorial {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  /* Botones: rectángulo sobrio con filete de 1px; el latón aparece solo en la interacción. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    text-align: center;
+    transition:
+      background-color 250ms var(--ease-editorial),
+      border-color 250ms var(--ease-editorial),
+      color 250ms var(--ease-editorial);
+  }
+
+  .btn-primary {
+    background-color: var(--color-navy);
+    color: var(--color-ivory);
+    border-color: var(--color-navy);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--color-navy-deep);
+    border-color: var(--color-gold);
+  }
+
+  .btn-secondary {
+    color: var(--color-navy);
+    border-color: color-mix(in srgb, var(--color-navy) 28%, transparent);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-gold);
+    color: var(--color-navy-deep);
+  }
+
+  /* Variante sobre fondos oscuros (navy / forest). */
+  .btn-on-dark {
+    background-color: var(--color-gold-light);
+    border-color: var(--color-gold-light);
+    color: var(--color-navy-deep);
+  }
+
+  .btn-on-dark:hover {
+    background-color: var(--color-ivory);
+    border-color: var(--color-ivory);
+  }
+
+  /* Enlace de texto con subrayado fino en latón que se completa al pasar el cursor. */
+  .link-brass {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition:
+      background-size 300ms var(--ease-editorial),
+      color 200ms var(--ease-editorial);
+  }
+
+  .link-brass:hover,
+  .link-brass[aria-current='true'] {
+    background-size: 100% 1px;
+  }
+
+  /* Revelado al hacer scroll. El script solo marca como pendientes los elementos que
+     aún están bajo el pliegue: lo visible al cargar nunca parpadea. Sin JS, todo se ve. */
+  [data-reveal].reveal-pending {
     opacity: 0;
     transform: translateY(var(--reveal-distance));
+  }
+
+  [data-reveal].reveal-ready {
     transition:
       opacity var(--duration-reveal) var(--ease-editorial),
       transform var(--duration-reveal) var(--ease-editorial);
-  }
-
-  .js [data-reveal].is-visible {
-    opacity: 1;
-    transform: none;
   }
 }
 
@@ -114,7 +207,15 @@
     scroll-behavior: auto !important;
   }
 
-  .js [data-reveal] {
+  [data-reveal].reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Impresión: todo el contenido visible aunque no se haya desplazado la página. */
+@media print {
+  [data-reveal].reveal-pending {
     opacity: 1;
     transform: none;
   }

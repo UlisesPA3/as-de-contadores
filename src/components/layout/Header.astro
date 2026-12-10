@@ -1,0 +1,233 @@
+---
+import { siteConfig } from '@/data/site';
+import { headerContent } from '@/data/sections';
+---
+
+<header
+  id="site-header"
+  data-scrolled="false"
+  class="group/header sticky top-0 z-40 border-b border-transparent bg-ivory transition-colors duration-300 data-[scrolled=true]:border-border data-[scrolled=true]:bg-ivory/95 data-[scrolled=true]:backdrop-blur-md"
+>
+  <div
+    class="container-editorial flex h-18 items-center justify-between gap-6 transition-[height] duration-300 group-data-[scrolled=true]/header:h-15"
+  >
+    <a href="/" class="flex shrink-0 items-center gap-3" aria-label={headerContent.homeLabel}>
+      <img
+        src={siteConfig.brand.emblemColor}
+        alt=""
+        width="254"
+        height="192"
+        class="h-10 w-auto transition-[height] duration-300 group-data-[scrolled=true]/header:h-8"
+      />
+      <span class="flex flex-col leading-none">
+        <span class="font-display text-[1.375rem] font-semibold tracking-[-0.01em] text-navy">
+          {siteConfig.brandName}
+        </span>
+        <span class="mt-1 text-[0.625rem] tracking-[0.18em] text-muted uppercase">S.C.</span>
+      </span>
+    </a>
+
+    <nav aria-label={headerContent.navLabel} class="hidden lg:block">
+      <ul class="flex items-center gap-10">
+        {
+          siteConfig.nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="link-brass py-1 text-[0.9375rem] text-navy/80 hover:text-gold"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      <a
+        href={siteConfig.primaryCta.href}
+        class="btn btn-primary hidden min-h-11 px-5 text-sm md:inline-flex"
+      >
+        {siteConfig.primaryCta.label}
+      </a>
+      <button
+        type="button"
+        id="menu-toggle"
+        class="-mr-2 flex size-11 items-center justify-center text-navy lg:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={headerContent.openMenuLabel}
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.25"
+          aria-hidden="true"
+        >
+          <path d="M3 8h18M3 16h18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  id="mobile-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label={headerContent.mobileNavLabel}
+  data-open="false"
+  class="invisible fixed inset-0 z-50 flex flex-col overflow-y-auto bg-navy-deep text-ivory opacity-0 transition-[opacity,visibility] duration-300 data-[open=true]:visible data-[open=true]:opacity-100 lg:hidden"
+>
+  <div class="container-editorial flex h-18 shrink-0 items-center justify-between">
+    <a href="/" class="flex items-center gap-3" aria-label={headerContent.homeLabel} data-menu-close>
+      <img
+        src={siteConfig.brand.emblemLight}
+        alt=""
+        width="254"
+        height="192"
+        class="h-10 w-auto"
+      />
+      <span class="font-display text-[1.375rem] font-semibold">{siteConfig.brandName}</span>
+    </a>
+    <button
+      type="button"
+      class="-mr-2 flex size-11 items-center justify-center text-ivory"
+      aria-label={headerContent.closeMenuLabel}
+      data-menu-close
+    >
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.25"
+        aria-hidden="true"
+      >
+        <path d="M5 5l14 14M19 5L5 19"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="container-editorial flex flex-1 flex-col justify-between gap-12 pt-8 pb-10">
+    <nav aria-label={headerContent.mobileNavLabel}>
+      <ul class="border-t border-gold-light/25">
+        {
+          siteConfig.nav.map((item) => (
+            <li class="border-b border-gold-light/25">
+              <a
+                href={item.href}
+                class="block py-5 font-display text-[2rem] leading-none font-medium transition-colors hover:text-gold-light"
+                data-menu-close
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex flex-col gap-8">
+      <ul class="flex flex-col gap-2 text-ivory/80">
+        {
+          siteConfig.phones.map((phone) => (
+            <li>
+              <a href={`tel:${phone.e164}`} class="link-brass text-lg hover:text-gold-light">
+                {phone.display}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={siteConfig.primaryCta.href} class="btn btn-on-dark w-full" data-menu-close>
+        {siteConfig.primaryCta.label}
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('mobile-menu');
+
+  // Estado compacto del header al desplazarse.
+  if (header) {
+    let ticking = false;
+    const update = () => {
+      header.dataset['scrolled'] = String(window.scrollY > 8);
+      ticking = false;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(update);
+        }
+      },
+      { passive: true },
+    );
+    update();
+  }
+
+  // Menú móvil: accesible con teclado, cierre con Escape, enlaces y cambio a escritorio.
+  if (toggle && menu) {
+    const focusables = () =>
+      Array.from(menu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+
+    const setOpen = (open: boolean, restoreFocus = true) => {
+      menu.dataset['open'] = String(open);
+      toggle.setAttribute('aria-expanded', String(open));
+      document.documentElement.classList.toggle('menu-open', open);
+      if (open) {
+        // Espera a que el drawer deje de estar `visibility: hidden` para poder enfocarlo.
+        requestAnimationFrame(() => requestAnimationFrame(() => focusables()[0]?.focus()));
+      } else if (restoreFocus) {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener('click', () => setOpen(true));
+
+    menu.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement;
+      const closer = target.closest('[data-menu-close]');
+      if (!closer) return;
+      // Al seguir un enlace, el foco debe ir al destino, no volver al botón.
+      setOpen(false, closer.tagName !== 'A');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (menu.dataset['open'] !== 'true') return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key === 'Tab') {
+        const items = focusables();
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (event) => {
+      if (event.matches && menu.dataset['open'] === 'true') setOpen(false, false);
+    });
+  }
+</script>

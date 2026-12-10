@@ -1,0 +1,106 @@
+---
+import { siteConfig, whatsappHref } from '@/data/site';
+import { contactContent } from '@/data/sections';
+import { FORM_MOUNT_ID } from '@/lib/tier-selection';
+
+const whatsapp = whatsappHref();
+// Proporción provisional del formulario (Bloque 3): 4 campos en dos columnas,
+// selector de esquema y mensaje a ancho completo.
+const placeholderRows = [
+  { wide: false, tall: false },
+  { wide: false, tall: false },
+  { wide: false, tall: false },
+  { wide: false, tall: false },
+  { wide: true, tall: false },
+  { wide: true, tall: true },
+] as const;
+---
+
+<section id="diagnostico" aria-labelledby="diagnostico-heading" class="py-20 md:py-28 lg:py-32">
+  <div class="container-editorial grid gap-14 lg:grid-cols-12 lg:gap-10">
+    <div class="lg:col-span-5" data-reveal>
+      <h2
+        id="diagnostico-heading"
+        class="font-display text-[2.375rem] leading-[1.05] font-medium tracking-[-0.015em] text-navy sm:text-5xl lg:text-[3.25rem]"
+      >
+        {contactContent.heading}
+      </h2>
+      <p class="mt-6 max-w-[30rem] leading-relaxed text-muted">{contactContent.lead}</p>
+
+      <dl class="mt-12 border-t border-border">
+        <div class="border-b border-border py-6">
+          <dt class="font-display text-lg text-gold italic">{contactContent.phonesLabel}</dt>
+          <dd class="mt-2 flex flex-col gap-1">
+            {
+              siteConfig.phones.map((phone) => (
+                <a
+                  href={`tel:${phone.e164}`}
+                  class="link-brass self-start text-xl font-medium text-navy hover:text-gold"
+                >
+                  {phone.display}
+                </a>
+              ))
+            }
+          </dd>
+        </div>
+        <div class="border-b border-border py-6">
+          <dt class="font-display text-lg text-gold italic">{contactContent.emailLabel}</dt>
+          <dd class="mt-2 flex flex-col gap-1">
+            {
+              siteConfig.emails.map((email) => (
+                <a
+                  href={`mailto:${email.address}`}
+                  class="link-brass self-start break-all text-navy hover:text-gold"
+                >
+                  {email.address}
+                </a>
+              ))
+            }
+          </dd>
+        </div>
+      </dl>
+
+      {
+        whatsapp && (
+          <a
+            href={whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary mt-8"
+          >
+            {contactContent.whatsappLabel}
+          </a>
+        )
+      }
+    </div>
+
+    <div class="lg:col-span-7 lg:pl-10" data-reveal>
+      <div class="border border-border bg-surface p-6 sm:p-10">
+        <div class="border-b border-border pb-6">
+          <h3 class="font-display text-[1.75rem] leading-tight font-semibold text-navy">
+            {contactContent.formHeading}
+          </h3>
+          <p class="mt-2 text-sm text-muted">{contactContent.formIntro}</p>
+        </div>
+
+        <!-- Punto de montaje de DiagnosisForm.tsx (Bloque 3). Lee `data-selected-tier`. -->
+        <div id={FORM_MOUNT_ID} data-selected-tier="" class="pt-8">
+          <div class="grid gap-7 sm:grid-cols-2" aria-hidden="true">
+            {
+              placeholderRows.map((row) => (
+                <div class:list={['flex flex-col gap-3', row.wide && 'sm:col-span-2']}>
+                  <span class="h-2 w-24 bg-border" />
+                  <span class:list={['border-b border-border', row.tall ? 'h-24' : 'h-9']} />
+                </div>
+              ))
+            }
+          </div>
+          <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm text-muted">{contactContent.formPendingNote}</p>
+            <span class="h-12 w-full border border-border sm:w-52" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

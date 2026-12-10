@@ -1,0 +1,83 @@
+---
+import { siteConfig } from '@/data/site';
+import { heroContent } from '@/data/sections';
+---
+
+<section aria-labelledby="hero-heading" class="relative overflow-hidden">
+  <div
+    class="container-editorial grid gap-14 pt-10 pb-16 md:pt-16 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pt-14 lg:pb-20"
+  >
+    <div class="lg:col-span-7 lg:pr-6">
+      <p class="text-[0.6875rem] font-medium tracking-[0.16em] text-gold uppercase sm:text-xs sm:tracking-eyebrow">
+        {siteConfig.descriptor}
+      </p>
+
+      <h1
+        id="hero-heading"
+        class="mt-6 font-display text-[2.5rem] leading-[1.04] font-medium tracking-[-0.02em] text-balance text-navy sm:text-6xl lg:text-[4.25rem] xl:text-[4.625rem]"
+      >
+        {heroContent.heading}
+      </h1>
+
+      <p class="mt-7 max-w-[34rem] text-base leading-relaxed text-muted sm:text-lg">
+        {heroContent.lead}
+      </p>
+
+      <div class="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <a href={siteConfig.primaryCta.href} class="btn btn-primary">
+          {heroContent.primaryCtaLabel}
+        </a>
+        <a href={siteConfig.secondaryCta.href} class="btn btn-secondary">
+          {siteConfig.secondaryCta.label}
+        </a>
+      </div>
+
+      <p class="mt-10 flex items-center gap-4 lg:mt-12 font-display text-xl text-navy/85 italic sm:text-2xl">
+        <span class="h-px w-10 shrink-0 bg-gold" aria-hidden="true"></span>
+        {siteConfig.tagline}
+      </p>
+    </div>
+
+    <!-- Carta-emblema: el "as" de la firma, en proporción de naipe con doble filete de latón. -->
+    <div class="flex justify-center lg:col-span-5 lg:justify-end">
+      <figure
+        class="relative aspect-[5/7] w-full max-w-[17rem] border border-gold bg-surface p-3 sm:max-w-[20rem] lg:max-w-[21rem]"
+      >
+        <div class="relative flex h-full flex-col items-center justify-center border border-gold/40">
+          <span
+            class="absolute top-3 left-4 font-display text-lg leading-none font-semibold text-gold sm:text-xl"
+            aria-hidden="true">AS</span
+          >
+          <span
+            class="absolute right-4 bottom-3 rotate-180 font-display text-lg leading-none font-semibold text-gold sm:text-xl"
+            aria-hidden="true">AS</span
+          >
+          <picture>
+            <source srcset={siteConfig.brand.logoColorWebp} type="image/webp" />
+            <img
+              src={siteConfig.brand.logoColor}
+              alt={`Emblema de ${siteConfig.legalName}: ${siteConfig.descriptor}`}
+              width="1092"
+              height="1061"
+              fetchpriority="high"
+              class="mx-auto h-auto w-[86%]"
+            />
+          </picture>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="container-editorial">
+    <ul class="grid border-t border-border sm:grid-cols-3">
+      {
+        heroContent.attributes.map((attribute) => (
+          <li class="border-b border-border py-6 sm:border-b-0 sm:py-8 sm:pr-8 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:pl-8">
+            <p class="font-display text-xl font-semibold text-navy">{attribute.title}</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted">{attribute.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

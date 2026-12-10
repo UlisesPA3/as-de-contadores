@@ -1,31 +1,20 @@
 ---
-// Página temporal (Bloque 1): valida layout, tokens, fuentes y capa de datos.
-// Se reemplaza por las secciones de la landing en el siguiente bloque.
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { siteConfig } from '@/data/site';
-import { servicePillars } from '@/data/services';
-import { tiers } from '@/data/tiers';
-import { addons, processSteps } from '@/data/addons';
+import Hero from '@/components/sections/Hero.astro';
+import About from '@/components/sections/About.astro';
+import Pillars from '@/components/sections/Pillars.astro';
+import Tiers from '@/components/sections/Tiers.astro';
+import Addons from '@/components/sections/Addons.astro';
+import Process from '@/components/sections/Process.astro';
+import ContactSection from '@/components/sections/ContactSection.astro';
 ---
 
 <BaseLayout>
-  <section class="mx-auto flex max-w-3xl flex-col items-center gap-8 px-6 py-20 text-center">
-    <img
-      src={siteConfig.brand.logoColor}
-      alt={`Emblema de ${siteConfig.legalName}`}
-      width="1092"
-      height="1061"
-      class="h-auto w-56"
-    />
-    <p class="text-xs font-medium tracking-eyebrow text-gold uppercase">
-      {siteConfig.descriptor}
-    </p>
-    <h1 class="text-4xl md:text-6xl">{siteConfig.legalName}</h1>
-    <p class="font-display text-2xl text-muted italic">“{siteConfig.tagline}”</p>
-    <hr class="w-24 border-t border-gold" />
-    <p class="text-sm text-muted">
-      Base en construcción · {servicePillars.length} pilares · {tiers.length} esquemas ·
-      {addons.length} servicios adicionales · {processSteps.length} pasos
-    </p>
-  </section>
+  <Hero />
+  <About />
+  <Pillars />
+  <Tiers />
+  <Addons />
+  <Process />
+  <ContactSection />
 </BaseLayout>

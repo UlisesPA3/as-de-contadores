@@ -31,6 +31,21 @@ export interface WhatsAppConfig {
   readonly message: string;
 }
 
+/**
+ * Datos legales del responsable para el Aviso de Privacidad (LFPDPPP).
+ * Un valor `null` se muestra en la página como pendiente de confirmar.
+ */
+export interface LegalConfig {
+  /** Domicilio completo del responsable. */
+  readonly address: string | null;
+  /** Correo del departamento o persona que atiende solicitudes ARCO. */
+  readonly privacyEmail: string | null;
+  /** Persona o área responsable de datos personales. */
+  readonly privacyOfficer: string | null;
+  /** Fecha de última actualización del aviso (ISO 8601, AAAA-MM-DD). */
+  readonly privacyUpdatedAt: string;
+}
+
 export interface SiteConfig {
   readonly legalName: string;
   readonly brandName: string;
@@ -42,6 +57,7 @@ export interface SiteConfig {
   readonly phones: readonly Phone[];
   readonly emails: readonly Email[];
   readonly whatsapp: WhatsAppConfig;
+  readonly legal: LegalConfig;
   readonly areaServed: string;
   readonly nav: readonly NavItem[];
   readonly primaryCta: NavItem;
@@ -49,6 +65,12 @@ export interface SiteConfig {
   readonly brand: {
     readonly logoColor: string;
     readonly logoLight: string;
+    /** Derivados WebP optimizados de los logos (720 px de ancho). */
+    readonly logoColorWebp: string;
+    readonly logoLightWebp: string;
+    /** Sello sin wordmark (laureles + círculo) para tamaños pequeños: header y drawer. */
+    readonly emblemColor: string;
+    readonly emblemLight: string;
     readonly favicon: string;
     readonly ogImage: string;
     readonly ogImageAlt: string;
@@ -86,6 +108,15 @@ export const siteConfig = {
     message: 'Hola, me gustaría solicitar un diagnóstico contable sin costo.',
   },
 
+  // TODO: datos legales pendientes del cliente para el Aviso de Privacidad.
+  // Completar antes de producción; mientras sean `null`, la página los marca como pendientes.
+  legal: {
+    address: null, // TODO: domicilio fiscal completo del responsable.
+    privacyEmail: null, // TODO: correo para solicitudes ARCO (dominio real, no placeholder).
+    privacyOfficer: null, // TODO: nombre o área responsable de datos personales.
+    privacyUpdatedAt: '2026-12-09', // TODO: actualizar al publicar la versión definitiva.
+  },
+
   // TODO: confirmar ciudad/zona de operación con el cliente.
   areaServed: 'México',
 
@@ -102,6 +133,10 @@ export const siteConfig = {
   brand: {
     logoColor: '/brand/logo-color.png',
     logoLight: '/brand/logo-light.png',
+    logoColorWebp: '/brand/logo-color.webp',
+    logoLightWebp: '/brand/logo-light.webp',
+    emblemColor: '/brand/emblem-color.webp',
+    emblemLight: '/brand/emblem-light.webp',
     favicon: '/favicon.png',
     ogImage: '/brand/og-image.png',
     ogImageAlt: 'Emblema de AS de Contadores S.C. — Contabilidad, Consultoría, Finanzas',

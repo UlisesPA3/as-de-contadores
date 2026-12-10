@@ -1,0 +1,52 @@
+---
+import { servicePillars } from '@/data/services';
+import { pillarsContent } from '@/data/sections';
+---
+
+<section id="servicios" aria-labelledby="servicios-heading" class="py-20 md:py-28 lg:py-32">
+  <div class="container-editorial">
+    <div class="grid gap-6 lg:grid-cols-12 lg:gap-10" data-reveal>
+      <h2
+        id="servicios-heading"
+        class="font-display text-[2.375rem] leading-[1.05] font-medium tracking-[-0.015em] text-navy sm:text-5xl lg:col-span-6 lg:text-[3.5rem]"
+      >
+        {pillarsContent.heading}
+      </h2>
+      <p class="max-w-[34rem] leading-relaxed text-muted lg:col-span-5 lg:col-start-8 lg:self-end">
+        {pillarsContent.lead}
+      </p>
+    </div>
+
+    <div class="mt-14 grid border-t border-navy/80 md:mt-20 lg:grid-cols-3">
+      {
+        servicePillars.map((pillar) => (
+          <article
+            aria-labelledby={`pilar-${pillar.id}`}
+            class="border-b border-border py-10 lg:border-b-0 lg:px-10 lg:py-12 lg:first:pl-0 lg:last:pr-0 lg:[&:not(:first-child)]:border-l"
+            data-reveal
+          >
+            <div class="flex items-baseline gap-4">
+              <span class="font-display text-2xl text-gold lining-nums tabular-nums" aria-hidden="true">
+                {pillar.number}
+              </span>
+              <h3 id={`pilar-${pillar.id}`} class="font-display text-[2rem] font-semibold text-navy">
+                {pillar.title}
+              </h3>
+            </div>
+            <p class="mt-4 max-w-[26rem] text-[0.9375rem] leading-relaxed text-muted">
+              {pillar.summary}
+            </p>
+            <ul class="mt-8 border-t border-border">
+              {pillar.items.map((item) => (
+                <li class="flex gap-3 border-b border-border py-3 text-[0.9375rem] text-navy">
+                  <span class="mt-[0.7em] h-px w-3 shrink-0 bg-gold" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

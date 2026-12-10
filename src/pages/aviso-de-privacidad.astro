@@ -1,0 +1,121 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { siteConfig } from '@/data/site';
+import { privacyContent, privacySections } from '@/data/privacy';
+
+const { legal } = siteConfig;
+const { responsible } = privacyContent;
+
+const updatedAt = new Intl.DateTimeFormat(siteConfig.lang, {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(`${legal.privacyUpdatedAt}T00:00:00Z`));
+
+// Datos del responsable: `null` en site.ts se muestra como pendiente.
+const responsibleRows = [
+  { label: responsible.addressLabel, value: legal.address },
+  { label: responsible.officerLabel, value: legal.privacyOfficer },
+  { label: responsible.emailLabel, value: legal.privacyEmail, isEmail: true },
+] as const;
+
+const toc = [
+  { id: responsible.id, title: responsible.title },
+  ...privacySections.map(({ id, title }) => ({ id, title })),
+];
+---
+
+<BaseLayout title={privacyContent.title} description={privacyContent.intro}>
+  <article class="container-editorial py-16 md:py-24">
+    <header class="max-w-[46rem] border-b border-border pb-10">
+      <h1
+        class="font-display text-[2.75rem] leading-[1.02] font-medium tracking-[-0.02em] text-navy sm:text-6xl"
+      >
+        {privacyContent.title}
+      </h1>
+      <p class="mt-6 text-lg leading-relaxed text-muted">{privacyContent.intro}</p>
+      <p class="mt-6 text-sm text-muted">
+        {privacyContent.updatedLabel}:{' '}
+        <time datetime={legal.privacyUpdatedAt} class="text-navy">{updatedAt}</time>
+      </p>
+    </header>
+
+    <div class="mt-12 grid gap-12 lg:grid-cols-12 lg:gap-10">
+      <nav aria-label={privacyContent.tocLabel} class="hidden lg:col-span-3 lg:block">
+        <ol class="sticky top-28 flex flex-col gap-3 border-l border-border pl-5 text-sm">
+          {
+            toc.map((item) => (
+              <li>
+                <a href={`#${item.id}`} class="link-brass text-muted hover:text-navy">
+                  {item.title}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="flex max-w-[44rem] flex-col gap-14 lg:col-span-8 lg:col-start-5">
+        <section id={responsible.id} aria-labelledby={`${responsible.id}-heading`}>
+          <h2
+            id={`${responsible.id}-heading`}
+            class="font-display text-[1.875rem] leading-tight font-semibold text-navy"
+          >
+            {responsible.title}
+          </h2>
+          <p class="mt-4 leading-relaxed text-navy/85">
+            <strong class="font-semibold text-navy">{siteConfig.legalName}</strong>
+            {' '}{responsible.lead}
+          </p>
+          <dl class="mt-6 border-t border-border text-[0.9375rem]">
+            {
+              responsibleRows.map((row) => (
+                <div class="grid gap-1 border-b border-border py-4 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-6">
+                  <dt class="text-muted">{row.label}</dt>
+                  <dd class="text-navy">
+                    {row.value === null ? (
+                      <span class="text-muted italic">{privacyContent.pendingLabel}</span>
+                    ) : 'isEmail' in row ? (
+                      <a href={`mailto:${row.value}`} class="link-brass hover:text-gold">
+                        {row.value}
+                      </a>
+                    ) : (
+                      row.value
+                    )}
+                  </dd>
+                </div>
+              ))
+            }
+          </dl>
+        </section>
+
+        {
+          privacySections.map((section) => (
+            <section id={section.id} aria-labelledby={`${section.id}-heading`}>
+              <h2
+                id={`${section.id}-heading`}
+                class="font-display text-[1.875rem] leading-tight font-semibold text-navy"
+              >
+                {section.title}
+              </h2>
+              {section.paragraphs.map((paragraph) => (
+                <p class="mt-4 leading-relaxed text-navy/85">{paragraph}</p>
+              ))}
+              {'list' in section && section.list && (
+                <ul class="mt-5 flex flex-col gap-2.5 border-l border-gold pl-5 leading-relaxed text-navy/85">
+                  {section.list.map((item) => (
+                    <li>{item}</li>
+                  ))}
+                </ul>
+              )}
+              {'closing' in section &&
+                section.closing &&
+                section.closing.map((paragraph) => (
+                  <p class="mt-4 leading-relaxed text-navy/85">{paragraph}</p>
+                ))}
+            </section>
+          ))
+        }
+      </div>
+    </div>
+  </article>
+</BaseLayout>

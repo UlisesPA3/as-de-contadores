@@ -1,0 +1,87 @@
+---
+import { siteConfig } from '@/data/site';
+import { footerContent } from '@/data/sections';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-navy-deep text-ivory">
+  <div class="container-editorial grid gap-14 py-16 md:py-20 lg:grid-cols-12 lg:gap-10">
+    <div class="lg:col-span-5">
+      <a href="/" class="inline-block">
+        <picture>
+          <source srcset={siteConfig.brand.logoLightWebp} type="image/webp" />
+          <img
+            src={siteConfig.brand.logoLight}
+            alt={siteConfig.legalName}
+            width="1092"
+            height="1061"
+            loading="lazy"
+            decoding="async"
+            class="h-auto w-44 sm:w-52"
+          />
+        </picture>
+      </a>
+      <p class="mt-8 font-display text-2xl text-ivory/90 italic">{siteConfig.tagline}</p>
+    </div>
+
+    <nav aria-labelledby="footer-nav-heading" class="lg:col-span-3 lg:col-start-7">
+      <h2 id="footer-nav-heading" class="font-display text-lg font-normal text-gold-light italic">
+        {footerContent.navHeading}
+      </h2>
+      <ul class="mt-5 flex flex-col gap-3 text-ivory/80">
+        {
+          siteConfig.nav.map((item) => (
+            <li>
+              <a href={item.href} class="link-brass hover:text-gold-light">
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a href={siteConfig.primaryCta.href} class="link-brass hover:text-gold-light">
+            {siteConfig.primaryCta.label}
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="lg:col-span-3">
+      <h2 class="font-display text-lg font-normal text-gold-light italic">
+        {footerContent.contactHeading}
+      </h2>
+      <ul class="mt-5 flex flex-col gap-3 text-ivory/80">
+        {
+          siteConfig.phones.map((phone) => (
+            <li>
+              <a href={`tel:${phone.e164}`} class="link-brass hover:text-gold-light">
+                {phone.display}
+              </a>
+            </li>
+          ))
+        }
+        {
+          siteConfig.emails.map((email) => (
+            <li>
+              <a href={`mailto:${email.address}`} class="link-brass break-all hover:text-gold-light">
+                {email.address}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-gold-light/20">
+    <div
+      class="container-editorial flex flex-col gap-3 py-6 text-[0.8125rem] text-ivory/60 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} {siteConfig.legalName} {footerContent.rightsLabel}</p>
+      <a href={footerContent.privacyHref} class="link-brass self-start hover:text-gold-light">
+        {footerContent.privacyLabel}
+      </a>
+    </div>
+  </div>
+</footer>

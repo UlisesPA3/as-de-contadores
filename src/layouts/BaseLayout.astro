@@ -2,6 +2,8 @@
 import '@/styles/global.css';
 import { siteConfig } from '@/data/site';
 import { servicePillars } from '@/data/services';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
 
 interface Props {
   /** Título de la página; se compone con el nombre de la marca. Omitir en la portada. */
@@ -106,10 +108,41 @@ const jsonLdString = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     >
       Saltar al contenido
     </a>
-    <slot name="header" />
-    <main id="contenido">
+    <Header />
+    <main id="contenido" tabindex="-1" class="outline-none">
       <slot />
     </main>
-    <slot name="footer" />
+    <Footer />
+
+    <script>
+      // Revelado discreto al hacer scroll. Solo se ocultan los elementos que aún están
+      // bajo el pliegue: lo visible al cargar nunca parpadea y, sin JS, todo se ve.
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+
+      if (!reduceMotion && 'IntersectionObserver' in window && targets.length > 0) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.remove('reveal-pending');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+
+        const fold = window.innerHeight;
+        const pending = targets.filter((el) => el.getBoundingClientRect().top > fold);
+        for (const el of pending) el.classList.add('reveal-pending');
+        // La transición se activa en el siguiente frame para que el estado inicial no anime.
+        requestAnimationFrame(() => {
+          for (const el of pending) {
+            el.classList.add('reveal-ready');
+            observer.observe(el);
+          }
+        });
+      }
+    </script>
   </body>
 </html>
