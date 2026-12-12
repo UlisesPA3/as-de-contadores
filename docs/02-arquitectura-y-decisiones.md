@@ -29,6 +29,12 @@ Este documento registra el diseño técnico del sistema y justifica cada decisi�
   2. Verificación de token **Cloudflare Turnstile** en servidor + campo *honeypot* oculto.
   3. Envío de correo estructurado vía API de **Resend** con `Reply-To` apuntando al prospecto.
   4. Sanitización/escape de entradas antes de construir el HTML del correo (prevención de inyección HTML/CRLF).
+- **Implementación:**
+  - **Esquema único** en `src/lib/contact-schema.ts` con `zod/mini` (API funcional de Zod 4, tree-shakeable): lo usan la isla y el endpoint, así cliente y servidor nunca divergen. Objeto estricto (campos ajenos → `400`), `interest` contra `interestIds` de `src/data/tiers.ts` y `privacyAccepted: z.literal(true)`. Los mensajes viven en `diagnosisFormContent.errors` (`src/data/sections.ts`).
+  - **Variables de entorno tipadas** con `astro:env` (`env.schema` en `astro.config.mjs`): las llaves son `access: 'secret'` y se leen en tiempo de ejecución en el servidor; solo `PUBLIC_TURNSTILE_SITE_KEY` llega al navegador.
+  - **Fail-closed:** sin `TURNSTILE_SECRET_KEY` o con Turnstile inaccesible → `503`; sin configuración de Resend → `503`. No existe bypass de Turnstile: en local se usan las llaves oficiales de prueba de Cloudflare (`.env.example`). `CONTACT_DEV_LOG_ONLY` solo evita el envío real de Resend bajo `astro dev` y se elimina del build de producción.
+  - **Origen (CSRF):** en producción `Origin` debe coincidir con `SITE_URL` o con el host que sirve la petición.
+  - **Isla React** `src/components/interactive/DiagnosisForm.tsx` (`client:visible`): carga Turnstile en modo explícito (`render=explicit`, tamaño `compact` si el contenedor mide < 300 px), reinicia el token tras un envío fallido y mantiene el botón deshabilitado hasta hidratar para que el formulario nunca se envíe de forma nativa.
 
 ### ADR-05: Endurecimiento de seguridad (Hardening HTTP)
 - **Contexto:** Aunque el sitio no almacena contraseñas ni datos financieros sensibles, representa a una firma contable y la confianza técnica es parte del producto.
@@ -42,6 +48,8 @@ Este documento registra el diseño técnico del sistema y justifica cada decisi�
     - **Páginas HTML:** definida en `security.csp` de `astro.config.mjs`; Astro calcula hashes de scripts/estilos inline y el adaptador (`staticHeaders: true`) la emite como cabecera HTTP por página. Sin `'unsafe-inline'`.
     - **`/api/*`:** CSP mínima `default-src 'none'` en `vercel.json` (respuestas JSON).
     - No se declara una CSP global en `vercel.json` para no duplicar/anular la CSP con hashes de las páginas.
+    - **Turnstile:** `https://challenges.cloudflare.com` solo en `script-src` y `frame-src`; no requiere `connect-src` (la verificación ocurre dentro de su iframe y en el servidor vía `siteverify`).
+    - **Desarrollo:** Astro 7 aplica la CSP también en `astro dev`, donde bloquea los estilos/scripts inline de Vite (HMR) y las islas no se hidratan. La verificación visual y E2E se hace contra el build de producción (`npm run build`).
 - **Secretos:** Toda llave (`RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`) vive únicamente en `.env` local y variables de entorno de Vercel; jamás se prefija con `PUBLIC_` ni entra al historial de Git.
 
 ### ADR-06: Flujo Git y portabilidad multiplataforma (WSL2 ↔ macOS)
@@ -55,16 +63,22 @@ Este documento registra el diseño técnico del sistema y justifica cada decisi�
 ## 2. Flujo de Datos del Formulario de Diagnóstico
 
 ```text
-[Navegador / Isla React]
-   │ 1. Usuario completa diagnóstico + token Turnstile
+[Navegador / Isla React (DiagnosisForm)]
+   │ 1. Validación con el esquema compartido + token Turnstile
    ▼
 [POST /api/contact — Vercel Serverless]
-   │ 2. Verifica honeypot vacío y tamaño de payload
-   │ 3. Valida esquema estricto con Zod
-   │ 4. Valida token contra API de Cloudflare Turnstile
-   │ 5. Escapa caracteres especiales y arma plantilla de correo
+   │ 2. Método POST (405) y Content-Type JSON (415)
+   │ 3. Origin permitido en producción (403)
+   │ 4. Cuerpo ≤ 16 KB, verificado antes y durante la lectura (413)
+   │ 5. Honeypot lleno → 200 simulado, sin Turnstile ni Resend
+   │ 6. Esquema estricto con Zod (400 con errores por campo)
+   │ 7. Token contra siteverify de Turnstile, timeout 5 s (403 inválido / 503 sin servicio)
+   │ 8. Escape HTML + limpieza CRLF y armado del correo HTML + texto plano
    ▼
 [Resend API] ──► [Buzón del Despacho (con Reply-To al prospecto)]
    │
    ▼
-[Respuesta JSON 200 / 400 / 429] ──► Feedback claro en UI
+[Respuesta JSON 200 / 400 / 403 / 405 / 413 / 415 / 502 / 503] ──► Feedback claro en UI
+```
+
+> No hay limitación por IP (`429`) en el endpoint: una función serverless sin almacenamiento compartido no puede aplicarla de forma fiable. Turnstile cubre el abuso automatizado; si hiciera falta, se agregaría una regla de rate limiting en el firewall de Vercel.

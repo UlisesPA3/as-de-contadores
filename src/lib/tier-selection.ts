@@ -14,6 +14,8 @@ import { interestIds, type InterestId } from '@/data/tiers';
 export const TIER_SELECT_EVENT = 'as:select-tier';
 export const TIER_STORAGE_KEY = 'as:selected-tier';
 export const FORM_MOUNT_ID = 'diagnostico-form';
+/** Ancla de la tarjeta del formulario: destino de "Cotizar este esquema" (aterriza sobre el formulario, también en móvil). */
+export const FORM_ANCHOR_ID = 'formulario-diagnostico';
 
 export interface TierSelectDetail {
   readonly tierId: InterestId;

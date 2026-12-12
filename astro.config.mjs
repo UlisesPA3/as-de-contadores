@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
@@ -25,6 +25,28 @@ export default defineConfig({
       filter: (page) => !/\/(404|500)\/?$/.test(new URL(page).pathname),
     }),
   ],
+  // Variables de entorno tipadas (ver .env.example). Las `secret` se leen en tiempo de
+  // ejecución en el servidor y nunca se incrustan en el bundle del cliente.
+  env: {
+    schema: {
+      PUBLIC_TURNSTILE_SITE_KEY: envField.string({
+        context: 'client',
+        access: 'public',
+        optional: true,
+      }),
+      TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Solo surte efecto con `astro dev` (import.meta.env.DEV); en producción se ignora.
+      CONTACT_DEV_LOG_ONLY: envField.boolean({
+        context: 'server',
+        access: 'secret',
+        default: false,
+      }),
+    },
+    validateSecrets: false,
+  },
   trailingSlash: 'ignore',
   markdown: {
     // Sin Markdown en el sitio; Shiki usa estilos inline incompatibles con la CSP.
@@ -35,8 +57,11 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   security: {
-    // Astro calcula hashes de sus scripts/estilos inline (p. ej. hidratación de islas).
-    // Debe mantenerse alineada con la CSP base de vercel.json (ADR-05).
+    // Astro calcula hashes de sus scripts/estilos inline (p. ej. hidratación de islas) y el
+    // adaptador la emite como cabecera por página. Es la ÚNICA CSP de las páginas HTML:
+    // vercel.json solo define `default-src 'none'` para /api/* (ADR-05).
+    // Turnstile: su script (script-src) y su iframe (frame-src). No requiere connect-src:
+    // la verificación ocurre dentro del iframe y en el servidor (siteverify).
     csp: {
       algorithm: 'SHA-256',
       directives: [

@@ -68,8 +68,82 @@ export const contactContent = {
   whatsappLabel: 'Escríbenos por WhatsApp',
   formHeading: 'Diagnóstico sin costo',
   formIntro: 'Completa tus datos y te contactamos en horario hábil.',
-  /** Estado provisional hasta montar la isla del formulario (Bloque 3). */
-  formPendingNote: 'El formulario de diagnóstico se habilitará en este espacio.',
+} as const;
+
+/**
+ * Copy del asistente de diagnóstico (isla `DiagnosisForm.tsx`) y mensajes de validación
+ * compartidos con el endpoint `/api/contact` (`src/lib/contact-schema.ts`).
+ * REGLA INVIOLABLE: cero precios, montos o símbolos de moneda.
+ */
+export const diagnosisFormContent = {
+  fields: {
+    name: { label: 'Nombre completo', placeholder: 'Nombre y apellidos' },
+    company: { label: 'Empresa o giro', placeholder: 'Razón social o actividad' },
+    email: { label: 'Correo electrónico', placeholder: 'nombre@empresa.com' },
+    phone: { label: 'Teléfono / WhatsApp', placeholder: '10 dígitos' },
+    interest: { label: 'Etapa o servicio de interés', placeholder: 'Selecciona una opción' },
+    message: {
+      label: 'Mensaje breve',
+      placeholder: 'Cuéntanos brevemente la situación de tu negocio.',
+    },
+  },
+  optionalLabel: '(opcional)',
+  /** Contador del mensaje: "<n> de <máx.> caracteres". */
+  counterSeparator: 'de',
+  counterSuffix: 'caracteres',
+  privacyPrefix: 'He leído y acepto el',
+  privacyLinkLabel: 'Aviso de Privacidad',
+  privacyHref: '/aviso-de-privacidad',
+  /** Etiqueta discreta cuando el esquema llega desde una tarjeta de #esquemas. */
+  selectedFromCardLabel: 'Esquema seleccionado',
+  honeypotLabel: 'Deja este campo vacío',
+  submitLabel: 'Solicitar diagnóstico',
+  submittingLabel: 'Enviando solicitud…',
+  hydratingNote: 'Preparando el formulario…',
+  turnstileLabel: 'Verificación de seguridad',
+  turnstileLoading: 'Cargando verificación de seguridad…',
+  turnstileDevNotice:
+    'Modo desarrollo: define PUBLIC_TURNSTILE_SITE_KEY en .env (llave de prueba oficial de Cloudflare) para activar la verificación.',
+  turnstileUnavailable:
+    'La verificación de seguridad no está disponible en este momento. Puedes llamarnos directamente.',
+  status: {
+    invalid: 'Revisa los campos marcados para continuar.',
+    turnstileMissing: 'Completa la verificación de seguridad para enviar tu solicitud.',
+    turnstileRejected:
+      'No pudimos validar la verificación de seguridad. Complétala de nuevo e intenta otra vez.',
+    unavailable:
+      'No pudimos enviar tu solicitud en este momento. Intenta de nuevo en unos minutos o llámanos.',
+    network: 'No hay conexión con el servidor. Revisa tu conexión e intenta de nuevo.',
+  },
+  success: {
+    eyebrow: 'Solicitud recibida',
+    heading: 'Gracias, la conversación ya comenzó.',
+    body: 'Un integrante del despacho revisará tu información y te contactará en horario hábil.',
+    summaryHeading: 'Resumen de tu solicitud',
+    summaryName: 'Nombre',
+    summaryEmail: 'Correo',
+    summaryPhone: 'Teléfono',
+    summaryInterest: 'Interés',
+    resetLabel: 'Enviar otra consulta',
+  },
+  /** Mensajes de validación (cliente y servidor usan los mismos). */
+  errors: {
+    nameRequired: 'Escribe tu nombre completo.',
+    nameTooLong: 'El nombre no debe exceder 120 caracteres.',
+    companyTooLong: 'La empresa o giro no debe exceder 120 caracteres.',
+    emailRequired: 'Escribe tu correo electrónico.',
+    emailInvalid: 'Escribe un correo válido, por ejemplo nombre@empresa.com.',
+    emailTooLong: 'El correo no debe exceder 160 caracteres.',
+    phoneRequired: 'Escribe un teléfono de contacto.',
+    phoneInvalid: 'Escribe un teléfono válido (entre 8 y 15 dígitos).',
+    phoneTooLong: 'El teléfono no debe exceder 25 caracteres.',
+    interestRequired: 'Selecciona la etapa o servicio de tu interés.',
+    messageTooLong: 'El mensaje no debe exceder 1000 caracteres.',
+    privacyRequired: 'Debes aceptar el Aviso de Privacidad para continuar.',
+    turnstileRequired: 'Completa la verificación de seguridad.',
+    invalidField: 'Dato no válido.',
+    unexpectedFields: 'La solicitud contiene campos no permitidos.',
+  },
 } as const;
 
 export const footerContent = {

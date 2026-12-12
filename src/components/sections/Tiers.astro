@@ -1,7 +1,7 @@
 ---
-import { siteConfig } from '@/data/site';
 import { tiers, tiersFootnote, getTier } from '@/data/tiers';
 import { tiersContent } from '@/data/sections';
+import { FORM_ANCHOR_ID } from '@/lib/tier-selection';
 
 // Filas de capacidad alineadas entre tarjetas: unión ordenada de etiquetas.
 const specLabels = [...new Set(tiers.flatMap((tier) => tier.specs.map((spec) => spec.label)))];
@@ -165,7 +165,7 @@ const specLabels = [...new Set(tiers.flatMap((tier) => tier.specs.map((spec) => 
 
               <div class="mt-auto pt-9">
                 <a
-                  href={siteConfig.primaryCta.href}
+                  href={`/#${FORM_ANCHOR_ID}`}
                   data-select-tier={tier.id}
                   class:list={['btn w-full', featured ? 'btn-on-dark' : 'btn-secondary']}
                 >

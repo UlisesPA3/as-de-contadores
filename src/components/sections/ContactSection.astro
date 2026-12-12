@@ -1,19 +1,11 @@
 ---
 import { siteConfig, whatsappHref } from '@/data/site';
 import { contactContent } from '@/data/sections';
-import { FORM_MOUNT_ID } from '@/lib/tier-selection';
+import { FORM_ANCHOR_ID, FORM_MOUNT_ID } from '@/lib/tier-selection';
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
+import DiagnosisForm from '@/components/interactive/DiagnosisForm';
 
 const whatsapp = whatsappHref();
-// Proporción provisional del formulario (Bloque 3): 4 campos en dos columnas,
-// selector de esquema y mensaje a ancho completo.
-const placeholderRows = [
-  { wide: false, tall: false },
-  { wide: false, tall: false },
-  { wide: false, tall: false },
-  { wide: false, tall: false },
-  { wide: true, tall: false },
-  { wide: true, tall: true },
-] as const;
 ---
 
 <section id="diagnostico" aria-labelledby="diagnostico-heading" class="py-20 md:py-28 lg:py-32">
@@ -75,7 +67,7 @@ const placeholderRows = [
     </div>
 
     <div class="lg:col-span-7 lg:pl-10" data-reveal>
-      <div class="border border-border bg-surface p-6 sm:p-10">
+      <div id={FORM_ANCHOR_ID} class="border border-border bg-surface p-6 sm:p-10">
         <div class="border-b border-border pb-6">
           <h3 class="font-display text-[1.75rem] leading-tight font-semibold text-navy">
             {contactContent.formHeading}
@@ -83,22 +75,14 @@ const placeholderRows = [
           <p class="mt-2 text-sm text-muted">{contactContent.formIntro}</p>
         </div>
 
-        <!-- Punto de montaje de DiagnosisForm.tsx (Bloque 3). Lee `data-selected-tier`. -->
+        <!-- Punto de montaje: `tier-selection.ts` escribe aquí `data-selected-tier`, que la
+             isla lee al hidratarse (el clic puede ocurrir antes de que se hidrate). -->
         <div id={FORM_MOUNT_ID} data-selected-tier="" class="pt-8">
-          <div class="grid gap-7 sm:grid-cols-2" aria-hidden="true">
-            {
-              placeholderRows.map((row) => (
-                <div class:list={['flex flex-col gap-3', row.wide && 'sm:col-span-2']}>
-                  <span class="h-2 w-24 bg-border" />
-                  <span class:list={['border-b border-border', row.tall ? 'h-24' : 'h-9']} />
-                </div>
-              ))
-            }
-          </div>
-          <div class="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-muted">{contactContent.formPendingNote}</p>
-            <span class="h-12 w-full border border-border sm:w-52" aria-hidden="true"></span>
-          </div>
+          <DiagnosisForm
+            client:visible
+            turnstileSiteKey={PUBLIC_TURNSTILE_SITE_KEY ?? ''}
+            isDev={import.meta.env.DEV}
+          />
         </div>
       </div>
     </div>

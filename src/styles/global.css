@@ -29,6 +29,7 @@
   --color-gold-light: #c5a76a; /* Acento dorado sobre fondos oscuros */
   --color-muted: #525e6e; /* Texto secundario (WCAG AA sobre marfil) */
   --color-border: #e2ddd2; /* Divisores arquitectónicos de 1px */
+  --color-danger: #8a2f28; /* Errores de formulario: óxido sobrio (WCAG AA sobre blanco y marfil) */
 
   /* Tipografía */
   --font-display: 'Cormorant Garamond', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
@@ -189,6 +190,18 @@
     transition:
       opacity var(--duration-reveal) var(--ease-editorial),
       transform var(--duration-reveal) var(--ease-editorial);
+  }
+}
+
+/* Entrada discreta de estados del formulario (etiqueta de esquema, confirmación). */
+@keyframes form-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
