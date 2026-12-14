@@ -10,6 +10,17 @@ const SITE_URL = process.env.SITE_URL ?? 'https://as-de-contadores.vercel.app';
 
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
 
+// La CSP de Astro 7 también se aplica en `astro dev`, donde bloquea los <style>/<script>
+// inline que inyecta Vite (CSS y HMR) y deja la página sin estilos ni islas hidratadas.
+// Fail-closed: la CSP solo se desactiva cuando el proceso es EXPLÍCITAMENTE el servidor de
+// desarrollo local. Cualquier otro comando (`astro build`, `astro check`, `astro preview`)
+// y cualquier entorno de Vercel/CI compilan siempre con la CSP estricta.
+const IS_LOCAL_DEV_SERVER =
+  process.argv.includes('dev') &&
+  !process.argv.includes('build') &&
+  !process.env.VERCEL &&
+  !process.env.CI;
+
 export default defineConfig({
   site: SITE_URL,
   // Estático por defecto; solo los endpoints /api/* usan `export const prerender = false`.
@@ -62,29 +73,32 @@ export default defineConfig({
     // vercel.json solo define `default-src 'none'` para /api/* (ADR-05).
     // Turnstile: su script (script-src) y su iframe (frame-src). No requiere connect-src:
     // la verificación ocurre dentro del iframe y en el servidor (siteverify).
-    csp: {
-      algorithm: 'SHA-256',
-      directives: [
-        "default-src 'self'",
-        "img-src 'self' data:",
-        "font-src 'self'",
-        "connect-src 'self'",
-        `frame-src ${TURNSTILE_ORIGIN}`,
-        "frame-ancestors 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "object-src 'none'",
-        "manifest-src 'self'",
-        "worker-src 'self'",
-        'upgrade-insecure-requests',
-      ],
-      scriptDirective: {
-        resources: ["'self'", TURNSTILE_ORIGIN],
-      },
-      styleDirective: {
-        resources: ["'self'"],
-      },
-    },
+    // Desactivada únicamente en `astro dev` local (ver IS_LOCAL_DEV_SERVER).
+    csp: IS_LOCAL_DEV_SERVER
+      ? false
+      : {
+          algorithm: 'SHA-256',
+          directives: [
+            "default-src 'self'",
+            "img-src 'self' data:",
+            "font-src 'self'",
+            "connect-src 'self'",
+            `frame-src ${TURNSTILE_ORIGIN}`,
+            "frame-ancestors 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "object-src 'none'",
+            "manifest-src 'self'",
+            "worker-src 'self'",
+            'upgrade-insecure-requests',
+          ],
+          scriptDirective: {
+            resources: ["'self'", TURNSTILE_ORIGIN],
+          },
+          styleDirective: {
+            resources: ["'self'"],
+          },
+        },
   },
   vite: {
     plugins: [tailwindcss()],

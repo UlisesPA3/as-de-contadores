@@ -49,7 +49,10 @@ export interface LegalConfig {
 export interface SiteConfig {
   readonly legalName: string;
   readonly brandName: string;
+  /** Eslogan sin comillas: valor semántico (JSON-LD `slogan`). */
   readonly tagline: string;
+  /** Eslogan entre comillas dobles: usar en todo texto visible (Hero, Footer, <title>, OG). */
+  readonly taglineQuoted: string;
   readonly descriptor: string;
   readonly description: string;
   readonly locale: string;
@@ -79,10 +82,19 @@ export interface SiteConfig {
   };
 }
 
+/**
+ * Envuelve un texto en comillas dobles una sola vez: retira primero las comillas
+ * (rectas o tipográficas) que ya trajera en los extremos para evitar `""…""`.
+ */
+const quote = (text: string): string => `"${text.trim().replace(/^["“”]+|["“”]+$/g, '')}"`;
+
+const TAGLINE = 'El AS bajo la manga de tu negocio';
+
 export const siteConfig = {
   legalName: 'AS de Contadores S.C.',
   brandName: 'AS de Contadores',
-  tagline: 'El AS bajo la manga de tu negocio',
+  tagline: TAGLINE,
+  taglineQuoted: quote(TAGLINE),
   descriptor: 'Contabilidad · Consultoría · Finanzas',
   description:
     'Despacho contable con soluciones fiscales, contables y de nómina para emprendedores, PyMEs y empresas consolidadas. Tecnología de vanguardia y asesoría personalizada. Solicita tu diagnóstico sin costo.',

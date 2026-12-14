@@ -27,7 +27,7 @@ const {
 const site = Astro.site ?? new URL(Astro.url.origin);
 const fullTitle = title
   ? `${title} | ${siteConfig.legalName}`
-  : `${siteConfig.legalName} — ${siteConfig.tagline}`;
+  : `${siteConfig.legalName} — ${siteConfig.taglineQuoted}`;
 const canonicalUrl = new URL(Astro.url.pathname, site).href;
 const ogImageUrl = new URL(ogImage, site).href;
 

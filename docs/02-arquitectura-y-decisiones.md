@@ -49,7 +49,7 @@ Este documento registra el diseño técnico del sistema y justifica cada decisi�
     - **`/api/*`:** CSP mínima `default-src 'none'` en `vercel.json` (respuestas JSON).
     - No se declara una CSP global en `vercel.json` para no duplicar/anular la CSP con hashes de las páginas.
     - **Turnstile:** `https://challenges.cloudflare.com` solo en `script-src` y `frame-src`; no requiere `connect-src` (la verificación ocurre dentro de su iframe y en el servidor vía `siteverify`).
-    - **Desarrollo:** Astro 7 aplica la CSP también en `astro dev`, donde bloquea los estilos/scripts inline de Vite (HMR) y las islas no se hidratan. La verificación visual y E2E se hace contra el build de producción (`npm run build`).
+    - **Desarrollo:** Astro 7 aplica la CSP también en `astro dev`, donde bloquea los estilos/scripts inline que inyecta Vite (CSS y HMR) y deja la página sin estilos ni islas hidratadas. Por ello `security.csp` se desactiva **solo** cuando el proceso es explícitamente el servidor de desarrollo local (`IS_LOCAL_DEV_SERVER` en `astro.config.mjs`: `process.argv` incluye `dev`, no incluye `build` y no existen `VERCEL` ni `CI`). El criterio es *fail-closed*: `astro build`, `astro check`, `astro preview` y cualquier build en Vercel/CI compilan siempre con la CSP estricta con hashes. La verificación de la CSP se hace contra el build de producción (`npm run build` + `astro preview`); `astro dev` sirve solo para revisión visual y funcional.
 - **Secretos:** Toda llave (`RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`) vive únicamente en `.env` local y variables de entorno de Vercel; jamás se prefija con `PUBLIC_` ni entra al historial de Git.
 
 ### ADR-06: Flujo Git y portabilidad multiplataforma (WSL2 ↔ macOS)
